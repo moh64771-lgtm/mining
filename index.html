@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaas Mining | Professional Cloud System</title>
+    <style>
+        :root { --main-p: #7b52ff; --bg: #0f0b21; --green: #00ff88; --dark-card: #1a1440; }
+        body { background: var(--bg); color: #fff; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 10px; overflow-x: hidden; }
+        .app { max-width: 450px; margin: auto; background: var(--dark-card); border-radius: 25px; padding: 20px; border: 1px solid #2d245c; text-align: center; position: relative; }
+
+        /* الرصيد والعداد */
+        .eth-balance { font-size: 38px; font-weight: bold; text-shadow: 0 0 15px var(--main-p); font-family: monospace; margin-top: 10px; }
+        .usd-convert { background: rgba(0, 255, 136, 0.1); color: var(--green); display: inline-block; padding: 5px 15px; border-radius: 20px; font-size: 18px; margin: 10px 0; font-weight: bold; }
+        
+        /* الدائرة المتحركة */
+        .mining-circle { position: relative; width: 120px; height: 120px; margin: 20px auto; border-radius: 50%; border: 4px solid rgba(123, 82, 255, 0.2); border-top-color: var(--main-p); animation: spin 2s linear infinite; display: flex; align-items: center; justify-content: center; }
+        .circle-inner { width: 80px; height: 80px; background: url('https://cryptologos.cc/logos/ethereum-eth-logo.png') no-repeat center; background-size: contain; animation: pulse 1.5s ease-in-out infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { transform: scale(0.9); } 50% { transform: scale(1.1); } }
+
+        /* أزرار السحب والدعم */
+        .btn-withdraw { background: linear-gradient(45deg, #ff4d4d, #ff1a1a); color: #fff; border: none; padding: 18px; width: 100%; border-radius: 15px; font-weight: bold; font-size: 18px; cursor: pointer; margin-top: 20px; box-shadow: 0 4px 15px rgba(255, 77, 77, 0.3); }
+        .support-float { position: fixed; bottom: 20px; left: 20px; background: #7b52ff; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 1000; border: 2px solid #fff; text-decoration: none; font-size: 24px; }
+
+        /* تصميم نافذة الرسوم */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; z-index: 5000; padding: 15px; }
+        .modal-content { background: #1a1440; width: 100%; max-width: 380px; border-radius: 25px; padding: 30px; border: 2px solid var(--main-p); text-align: center; position: relative; }
+        .modal-title { color: #f3ba2f; font-size: 24px; font-weight: bold; margin-bottom: 15px; }
+        .modal-desc { font-size: 13px; color: #ccc; margin-bottom: 20px; line-height: 1.6; }
+        .network-tag { background: #2d245c; color: #f3ba2f; padding: 8px 15px; border-radius: 10px; font-size: 12px; margin-bottom: 15px; display: inline-block; border: 1px solid #f3ba2f; }
+        .wallet-box { background: #000; padding: 15px; border-radius: 15px; border: 1px dashed #555; margin-bottom: 15px; }
+        .wallet-addr { font-family: monospace; color: var(--green); font-size: 12px; word-break: break-all; display: block; margin-bottom: 10px; }
+        .copy-btn { background: var(--main-p); color: #fff; border: none; padding: 8px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; }
+        .cancel-btn { background: #333; color: #fff; border: none; padding: 15px; width: 100%; border-radius: 15px; margin-top: 10px; cursor: pointer; }
+
+        /* منطقة الدردشة */
+        .chat-area { background: rgba(0,0,0,0.4); border-radius: 15px; padding: 15px; margin-top: 20px; border: 1px solid #2d245c; }
+        .chat-messages { height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; scroll-behavior: smooth; }
+        .msg { background: rgba(123, 82, 255, 0.1); padding: 8px 12px; border-radius: 10px; border-right: 3px solid var(--main-p); font-size: 11px; align-self: flex-start; text-align: right; }
+    </style>
+</head>
+<body>
+
+<div id="feeModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-title">تأكيد رسوم الشبكة</div>
+        <div class="modal-desc">يتم دفع الرسوم مرة واحدة فقط لتفعيل السحب اللامحدود وتوثيق محفظتك في النظام.</div>
+        <div class="network-tag">الشبكة المطلوبة: USDT (TRC-20)</div>
+        <div class="wallet-box">
+            <span class="wallet-addr" id="myWallet">TDPWpmHTJPHe12zyQ6KXB2Law3a6iAX7hG</span>
+            <button class="copy-btn" onclick="copyWallet()">نسخ عنوان المحفظة</button>
+        </div>
+        <div style="color: var(--green); font-weight: bold; margin-bottom: 15px;">المبلغ المطلوب: 50 USDT</div>
+        <button class="cancel-btn" onclick="document.getElementById('feeModal').style.display='none'">إلغاء العملية</button>
+        <a href="https://t.me/Gaas_mining" style="display:block; margin-top:15px; color:#aaa; font-size:12px; text-decoration:none;">تحتاج مساعدة؟ تواصل مع الدعم</a>
+    </div>
+</div>
+
+<a href="https://t.me/Gaas_mining" class="support-float">💬</a>
+
+<div class="app">
+    <div style="color:#aaa; font-size:14px; margin-top:10px;">إجمالي الأرباح</div>
+    <div class="eth-balance">ETH <span id="counter">0.00300000</span></div>
+    <div class="usd-convert">$ <span id="usd-val">0.00</span></div>
+
+    <div class="mining-circle"><div class="circle-inner"></div></div>
+    <div style="background: #3d2b85; padding: 5px 15px; border-radius: 15px; font-size: 12px; display: inline-block;">● نشط</div>
+    <div style="margin-top:10px; color:#888; font-size:14px;">H/s 15.70 <br> سرعة التعدين الحالية</div>
+
+    <button class="btn-withdraw" onclick="document.getElementById('feeModal').style.display='flex'">🚀 سحب الأرباح الآن</button>
+
+    <div class="chat-area">
+        <div style="font-size: 11px; color: var(--main-p); margin-bottom: 10px; font-weight: bold;">غرف الدردشة المباشرة</div>
+        <div class="chat-messages" id="chat-box"></div>
+        <div style="display:flex; gap:5px; border-top:1px solid #2d245c; padding-top:10px;">
+            <input type="text" id="user-input" style="flex:1; background:#0f0b21; border:1px solid var(--main-p); border-radius:8px; padding:8px; color:#fff; font-size:12px;" placeholder="اكتب رسالتك...">
+            <button style="background:var(--main-p); border:none; border-radius:8px; color:#fff; padding:0 15px; cursor:pointer;" onclick="sendMessage()">إرسال</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let b = parseFloat(localStorage.getItem('b_v')) || 0.00300000;
+    setInterval(() => {
+        b += 0.000001157;
+        document.getElementById('counter').innerText = b.toFixed(8);
+        document.getElementById('usd-val').innerText = (b * 2650).toFixed(2);
+        localStorage.setItem('b_v', b);
+    }, 100);
+
+    // وظيفة النسخ المعدلة (نسخ فقط)
+    function copyWallet() {
+        const addr = document.getElementById('myWallet').innerText;
+        navigator.clipboard.writeText(addr).then(() => {
+            alert("تم نسخ العنوان بنجاح ✅");
+        }).catch(() => {
+            const el = document.createElement('textarea');
+            el.value = addr;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            alert("تم نسخ العنوان بنجاح ✅");
+        });
+    }
+
+    const names = ["ياسين", "عمر", "صالح", "خالد", "أحمد"];
+    const quotes = ["السحب وصل بسرعة رهيبة 🚀", "تم استلام الأرباح خلال دقائق ✅", "سحبت 0.1 وصلني فوراً 😍", "تعدين حقيقي وشغال 100% 👍"];
+    let unused = [...quotes];
+
+    function addMsg(forcedName = null, forcedText = null) {
+        const box = document.getElementById('chat-box');
+        let name = forcedName || names[Math.floor(Math.random() * names.length)];
+        let text;
+        if (forcedText) text = forcedText;
+        else {
+            if (unused.length === 0) unused = [...quotes];
+            text = unused.splice(Math.floor(Math.random() * unused.length), 1)[0];
+        }
+        const d = document.createElement('div');
+        d.className = 'msg';
+        d.innerHTML = `<b>${name}:</b> ${text}`;
+        box.appendChild(d);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('user-input');
+        const text = input.value.trim();
+        if (text !== "") {
+            const box = document.getElementById('chat-box');
+            const d = document.createElement('div');
+            d.className = 'msg';
+            d.style.alignSelf = 'flex-end';
+            d.style.borderRight = 'none';
+            d.style.borderLeft = '3px solid var(--green)';
+            d.style.background = 'rgba(0, 255, 136, 0.1)';
+            d.innerHTML = `<b>أنت:</b> ${text}`;
+            box.appendChild(d);
+            input.value = "";
+            box.scrollTop = box.scrollHeight;
+        }
+    }
+
+    document.getElementById('user-input').addEventListener("keypress", function(e) {
+        if (e.key === "Enter") sendMessage();
+    });
+
+    setTimeout(() => { addMsg("محمد", "يا شباب ادفعوا الرسوم مرة واحدة بس ويصير السحب مجاني ومفتوح للأبد ✅"); }, 1000);
+    setInterval(addMsg, 6000);
+</script>
+</body>
+</html>
